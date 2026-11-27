@@ -84,14 +84,14 @@ extension SmartCard {
             guard let signature = unsafe SecKeyCreateSignature(key, algorithm, data as CFData, &signError) else {
                 throw unsafe SigningError(error: signError)
             }
-            return try Self.rawSignature(signature: signature as Data, keyType: secret.keyType)
+            return try rawSignature(signature: signature as Data, keyType: secret.keyType)
         }
 
         /// Convert signature into the representation stores return.
         /// - Parameters:
         ///   - signature: The signature returned by the keychain.
         ///   - keyType: The type of the key that produced the signature.
-        static func rawSignature(signature: Data, keyType: KeyType) throws -> Data {
+        func rawSignature(signature: Data, keyType: KeyType) throws -> Data {
             switch keyType {
             case .ecdsa256:
                 try P256.Signing.ECDSASignature(derRepresentation: signature).rawRepresentation
