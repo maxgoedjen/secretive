@@ -83,8 +83,8 @@ extension SmartCardStoreTests {
 
     enum Constants {
         static let data = Data("Test".utf8)
-        static let ecdsa256Secret = SmartCard.Secret(id: Data(), name: "Test Key (ECDSA 256)", publicKey: Data(base64Encoded: "BHoOpOruhZu0Ju5jqm/o10RsqtntTTOGICZ6YT+jEZeVEzI89yWO4mY2qapgnLGhXD0S7NXxrVkAmSH9ozKZRBk=")!, attributes: Attributes(keyType: KeyType(algorithm: .ecdsa, size: 256), authentication: .notRequired))
-        static let ecdsa384Secret = SmartCard.Secret(id: Data(), name: "Test Key (ECDSA 384)", publicKey: Data(base64Encoded: "BLgsxw//vqRYdVpAOpRWeo3/3MFxxTbzfvhxZstii1KRV8sphnaKkgo7XzJ0z09GI2Ya9E557+niGboYAR8xQ8cn7hwbeITNST/nXyO6vjvu3GLTVUENnoPg8m5N6+Cgzg==")!, attributes: Attributes(keyType: KeyType(algorithm: .ecdsa, size: 384), authentication: .notRequired))
+        static let ecdsa256Secret = SmartCard.Secret(id: Data(), name: "Test Key (ECDSA 256)", publicKey: Data(base64Encoded: "BHoOpOruhZu0Ju5jqm/o10RsqtntTTOGICZ6YT+jEZeVEzI89yWO4mY2qapgnLGhXD0S7NXxrVkAmSH9ozKZRBk=")!, attributes: Attributes(keyType: KeyType(algorithm: .ecdsa, size: 256), authentication: .notRequiredWhileUnlocked))
+        static let ecdsa384Secret = SmartCard.Secret(id: Data(), name: "Test Key (ECDSA 384)", publicKey: Data(base64Encoded: "BLgsxw//vqRYdVpAOpRWeo3/3MFxxTbzfvhxZstii1KRV8sphnaKkgo7XzJ0z09GI2Ya9E557+niGboYAR8xQ8cn7hwbeITNST/nXyO6vjvu3GLTVUENnoPg8m5N6+Cgzg==")!, attributes: Attributes(keyType: KeyType(algorithm: .ecdsa, size: 384), authentication: .notRequiredWhileUnlocked))
         static let ecdsa256Signature = Data(base64Encoded: "MEYCIQCvOfQ5XT6bpJst7tnN3BLdfNnrvealAqYTissnQBhVOAIhAONDE07bFZ3f1naWc0YYEKYWQ1UWH4L5UOnuEGRNioYg")!
         static let ecdsa384Signature = Data(base64Encoded: "MGYCMQDQMkmu1tH5/hH9zVjAFELVlQHSX1xv6CYnWszBh4d0X94B1skdkzfM8vZJ/XM5NCwCMQDXv68YN3Nr/d4ATsg3HUkIlFT4mPpvvD7erm/Vgaw7XA1YGo4Ge7i83aYjej1HFyI=")!
     }
