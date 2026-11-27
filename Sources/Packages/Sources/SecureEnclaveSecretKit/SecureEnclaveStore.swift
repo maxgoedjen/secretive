@@ -92,7 +92,7 @@ extension SecureEnclave {
         public func create(name: String, attributes: Attributes) async throws -> Secret {
             var accessError: SecurityError?
             let flags: SecAccessControlCreateFlags = switch attributes.authentication {
-            case .notRequired:
+            case .notRequiredWhileUnlocked, .notRequiredAfterFirstUnlock:
                 [.privateKeyUsage]
             case .presenceRequired:
                 [.userPresence, .privateKeyUsage]
@@ -244,17 +244,23 @@ extension SecureEnclave.Store {
     /// - Note: Despite the name, the "Data" of the key is _not_ actual key material. This is an opaque data representation that the SEP can manipulate.
     @discardableResult
     func saveKey(_ key: Data, name: String, attributes: Attributes) throws -> String {
-        let attributes = try JSONEncoder().encode(attributes)
+        let encodedAttributes = try JSONEncoder().encode(attributes)
         let id = UUID().uuidString
+        let accessibility = switch attributes.authentication {
+        case .biometryCurrent, .presenceRequired, .notRequiredWhileUnlocked, .unknown:
+            kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        case .notRequiredAfterFirstUnlock:
+            kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        }
         let keychainAttributes = KeychainDictionary([
             kSecClass: Constants.keyClass,
             kSecAttrService: Constants.keyTag,
             kSecUseDataProtectionKeychain: true,
-            kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+            kSecAttrAccessible: accessibility,
             kSecAttrAccount: id,
             kSecValueData: key,
             kSecAttrLabel: name,
-            kSecAttrGeneric: attributes
+            kSecAttrGeneric: encodedAttributes
         ])
         let status = SecItemAdd(keychainAttributes, nil)
         if status != errSecSuccess {
