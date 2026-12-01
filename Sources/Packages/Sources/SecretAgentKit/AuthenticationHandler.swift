@@ -191,8 +191,8 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
     }
 
     public var batchableRequests: [[SignatureRequest]] {
-        waitingRequests.reduce(into: [:]) { partialResult, next in
-            partialResult[next.batchID, default: []].append(next)
+        return waitingRequests.reduce(into: [:]) { partialResult, next in
+            partialResult[next.batchID(ignoringHost: false), default: []].append(next)
         }
         .values
         .map { $0.sorted() }
@@ -224,4 +224,3 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
     }
 
 }
-
