@@ -19928,7 +19928,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multiple authenticated requests are pending. You can approve them batches, or request they all proceed individually."
+            "value" : "Multiple authenticated requests are pending. You can approve them in batches, or handle them individually."
           }
         }
       }
