@@ -52,3 +52,15 @@ extension SettingsStore {
 
 }
 
+struct GroupPendingRequestsAcrossHostsSettingsKey: SettingsStore.SettingsKey {
+    static let defaultValue: Bool = false
+}
+
+extension SettingsStore {
+
+    public var groupPendingRequestsAcrossHosts: Bool {
+        get { self[GroupPendingRequestsAcrossHostsSettingsKey.self] }
+        set { self[GroupPendingRequestsAcrossHostsSettingsKey.self] = newValue }
+    }
+
+}

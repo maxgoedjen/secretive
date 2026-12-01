@@ -22059,6 +22059,17 @@
         }
       }
     },
+    "settings_multiple_authentication_group_across_hosts_label" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group Requests to Different Hosts"
+          }
+        }
+      }
+    },
     "settings_multiple_authentication_section_title" : {
       "extractionState" : "manual",
       "localizations" : {

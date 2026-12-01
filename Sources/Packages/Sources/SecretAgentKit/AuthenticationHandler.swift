@@ -191,8 +191,9 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
     }
 
     public var batchableRequests: [[SignatureRequest]] {
+        let groupAcrossHosts = settingsStore.groupPendingRequestsAcrossHosts
         return waitingRequests.reduce(into: [:]) { partialResult, next in
-            partialResult[next.batchID(ignoringHost: false), default: []].append(next)
+            partialResult[next.batchID(ignoringHost: groupAcrossHosts), default: []].append(next)
         }
         .values
         .map { $0.sorted() }
