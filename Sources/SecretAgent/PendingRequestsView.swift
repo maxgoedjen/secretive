@@ -8,6 +8,8 @@ import SettingsKit
 
 struct PendingRequestsView: View {
 
+    static let windowID = "pending-requests"
+
     private let authenticationHandler: any AuthenticationHandlerProtocol
     @Environment(\.dismissWindow) var dismiss
     @Environment(\.settingsStore) var settingsStore
@@ -63,9 +65,6 @@ struct PendingRequestsView: View {
                                 Button(.pendingRequestsReviewBatchButton) {
                                     Task {
                                         try? await authenticationHandler.requestAuthentication(for: Set(group.element))
-                                        if authenticationHandler.batchableRequests.isEmpty {
-                                            dismiss()
-                                        }
                                     }
                                 }
                                 .buttonBorderShape(.capsule)
@@ -81,9 +80,6 @@ struct PendingRequestsView: View {
                             Button(.pendingRequestsReviewSingleButton) {
                                 Task {
                                     try? await authenticationHandler.requestAuthentication(for: [pending.element])
-                                    if authenticationHandler.batchableRequests.isEmpty {
-                                        dismiss()
-                                    }
                                 }
                             }
                             .buttonBorderShape(.capsule)
@@ -95,6 +91,14 @@ struct PendingRequestsView: View {
             }
         }
         .safeAreaPadding(20)
+        .frame(minWidth: 480, minHeight: 320)
+        // Requests also leave the list without a button press (a client disconnects, or Touch ID
+        // is cancelled). Close the window then, rather than leaving it open and empty.
+        .onChange(of: authenticationHandler.batchableRequests.isEmpty, initial: true) { _, isEmpty in
+            if isEmpty {
+                dismiss()
+            }
+        }
         .onAppear {
             guard settingsStore.showDockItemWithPendingRequestsScreen else { return }
             var process = ProcessSerialNumber(highLongOfPSN: 0, lowLongOfPSN: UInt32(kCurrentProcess))
