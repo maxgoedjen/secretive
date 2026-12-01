@@ -41,21 +41,7 @@ struct PendingRequestsView: View {
                                         .font(.subheadline)
                                     Text(first.secret.name)
                                         .font(.headline)
-                                    switch first.target {
-                                    case .connection(let payload):
-                                        if let host = payload.host {
-                                            Text(.authContextConnectingToUsernameAndHost(username: payload.username, host: host))
-                                                .font(.caption2)
-                                        } else {
-                                            Text(.authContextConnectingToUnknownHost)
-                                                .font(.caption2)
-                                        }
-                                    case .signature(let payload):
-                                        Text(.authContextSigningForNamespace(namespace: payload.namespace))
-                                            .font(.caption2)
-                                    default:
-                                        EmptyView()
-                                    }
+                                    targetDescription(sharedTarget(group.element))
                                 }
                             }
                             Spacer()
@@ -74,9 +60,15 @@ struct PendingRequestsView: View {
                         }
                     }
                 } items: {
+                    let shared = sharedTarget(group.element)
                     ForEach(Array(group.element.enumerated()), id: \.offset) { pending in
                         HStack {
-                            Text(pending.element.provenance.date.formatted())
+                            VStack(alignment: .leading) {
+                                Text(pending.element.provenance.date.formatted())
+                                if shared == nil {
+                                    targetDescription(pending.element.target)
+                                }
+                            }
                             Spacer()
                             Button(.pendingRequestsReviewSingleButton) {
                                 Task {
@@ -110,6 +102,31 @@ struct PendingRequestsView: View {
         }
     }
 
+    /// The target shared by every request in the group, or nil when they differ.
+    /// The header shows a shared target; otherwise each row shows its own.
+    private func sharedTarget(_ requests: [SignatureRequest]) -> SigningRequestTarget? {
+        Set(requests.map(\.target)).count == 1 ? requests.first?.target : nil
+    }
+
+    @ViewBuilder
+    private func targetDescription(_ target: SigningRequestTarget?) -> some View {
+        switch target {
+        case .connection(let payload):
+            if let host = payload.host {
+                Text(.authContextConnectingToUsernameAndHost(username: payload.username, host: host))
+                    .font(.caption2)
+            } else {
+                Text(.authContextConnectingToUnknownHost)
+                    .font(.caption2)
+            }
+        case .signature(let payload):
+            Text(.authContextSigningForNamespace(namespace: payload.namespace))
+                .font(.caption2)
+        default:
+            EmptyView()
+        }
+    }
+
 }
 
 private struct TestHandler: AuthenticationHandlerProtocol {
@@ -127,7 +144,7 @@ private struct TestHandler: AuthenticationHandlerProtocol {
     func setPendingRequestHandler(_ handler: @escaping () async throws -> Void) {
 
     }
-    
+
     func authenticatedContext(for request: SignatureRequest, context: any AuthenticationContextProtocol) async throws -> (any AuthenticationContextProtocol)? {
         nil
     }
