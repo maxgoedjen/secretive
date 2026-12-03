@@ -87,7 +87,26 @@ extension SocketController {
                 // ensure it will not be missed.
                 let dataAvailableNotifications = NotificationCenter.default.notifications(named: .NSFileHandleDataAvailable, object: fileHandle)
 
-                fileHandle.waitForDataInBackgroundAndNotify()
+                // OpenSSH writes the 4-byte length and the message body in two
+                // separate writes. A notification can fire between them, so
+                // only yield once a complete length-prefixed message is buffered.
+                var buffer = Data()
+                let maximumMessageSize = 4 + 256 * 1024
+
+                func nextMessageLength() -> Int? {
+                    guard buffer.count >= 4 else { return nil }
+                    var length: UInt32 = 0
+                    for byte in buffer.prefix(4) {
+                        length = (length << 8) | UInt32(byte)
+                    }
+                    return Int(length) + 4
+                }
+
+                func waitForMoreData() {
+                    fileHandle.waitForDataInBackgroundAndNotify()
+                }
+
+                waitForMoreData()
 
                 for await _ in dataAvailableNotifications {
                     let data = fileHandle.availableData
@@ -97,8 +116,20 @@ extension SocketController {
                         try? fileHandle.close()
                         return
                     }
-                    messagesContinuation.yield(data)
-                    logger.debug("Socket controller yielded data.")
+                    buffer.append(data)
+                    while let length = nextMessageLength() {
+                        guard length <= maximumMessageSize else {
+                            logger.error("Socket controller received an oversized message, ending continuation.")
+                            messagesContinuation.finish()
+                            try? fileHandle.close()
+                            return
+                        }
+                        guard buffer.count >= length else { break }
+                        messagesContinuation.yield(Data(buffer.prefix(length)))
+                        buffer.removeFirst(length)
+                        logger.debug("Socket controller yielded message.")
+                    }
+                    waitForMoreData()
                 }
             }
         }
@@ -107,7 +138,7 @@ extension SocketController {
         /// - Parameter data: The data to write.
         @MainActor public func write(_ data: Data) throws {
           try fileHandle.write(contentsOf: data)
-          fileHandle.waitForDataInBackgroundAndNotify()
+          // The read loop re-arms the notification after draining each batch.
         }
         
         /// Closes the socket and cleans up resources.
