@@ -40,6 +40,9 @@ struct SettingsView: View {
                             }, set: { newValue in
                                 settingsStore.multipleRequestScreenCountThreshold = Int(newValue)
                             }), in: 2...100, format: .number)
+                            Toggle(isOn: $settingsStore.groupPendingRequestsAcrossHosts) {
+                                Text(.settingsMultipleAuthenticationGroupAcrossHostsLabel)
+                            }
                         }
                         .disabled(!settingsStore.multipleRequestScreenEnabled)
                     }

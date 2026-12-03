@@ -26,7 +26,10 @@ public struct SignatureRequest: Identifiable, Hashable, Sendable, Comparable {
         self.target = target
     }
 
-    public var batchID: Int {
+    /// Requests with the same batch ID can be approved together.
+    /// - Parameter ignoringHost: Lets connection requests from the same process, key and username
+    ///   share a batch whatever host they connect to. Other requests are unaffected.
+    public func batchID(ignoringHost: Bool) -> Int {
         var hasher = Hasher()
         guard let target else {
             // Requests without target are not permitted to be batched.
@@ -34,7 +37,11 @@ public struct SignatureRequest: Identifiable, Hashable, Sendable, Comparable {
             return hasher.finalize()
         }
         provenance.batchID.hash(into: &hasher)
-        target.batchID.hash(into: &hasher)
+        if ignoringHost, case .connection(let payload) = target {
+            payload.username.hash(into: &hasher)
+        } else {
+            target.batchID.hash(into: &hasher)
+        }
         secret.id.hash(into: &hasher)
         return hasher.finalize()
     }
