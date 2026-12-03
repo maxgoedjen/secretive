@@ -153,6 +153,17 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
             while activeTask != nil {
                 try await Task.sleep(for: .milliseconds(100))
             }
+            if waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold {
+                // Spin until we're unblocked either by the cancellation of the request or action via the multiple view.
+                while waitingRequests.contains(request) {
+                    if let response = existingAuthenticationContext(for: request) {
+                        return response
+                    }
+                    try await Task.sleep(for: .milliseconds(100))
+                }
+                // If we're no longer waiting and no existing auth context is returned, the user canceled.
+                throw CancellationError()
+            }
         }
 
         // Hold onto the task and context so we can cancel them when presenting pending.
@@ -224,9 +235,9 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
         activeTask?.cancel()
         guard let first = requests.first else { return }
         let context = AuthenticationContext(secret: first.secret, requests: requests)
+        defer { waitingRequests.subtract(requests) }
         let success = (try? await context.evaluate(requireBiometrics: first.secret.authenticationRequirement == .biometryCurrent)) ?? false
         guard success else {
-            waitingRequests.subtract(requests)
             return
         }
         // Even single-use ones get stuffed into authenticatedContexts, so that it can unblock the response path.
