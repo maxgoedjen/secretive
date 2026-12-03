@@ -77,6 +77,16 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
     public func evaluate(requireBiometrics: Bool) async throws -> Bool {
         guard let laContext else { return false }
         let policy: LAPolicy = requireBiometrics ? .deviceOwnerAuthenticationWithBiometrics : .deviceOwnerAuthentication
+        var error: NSError?
+        guard unsafe laContext.canEvaluatePolicy(policy, error: &error) else {
+            guard let error else { return false }
+            if error.domain == LAErrorDomain && error.code == Int(kLAErrorAppCancel) {
+                // Context was invalidated explicitly by the app, probably in response to batching.
+                return false
+            } else {
+                throw error
+            }
+        }
         return try await laContext.evaluatePolicy(policy, localizedReason: laContext.localizedReason)
     }
 
