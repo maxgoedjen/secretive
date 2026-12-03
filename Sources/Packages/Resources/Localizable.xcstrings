@@ -19928,7 +19928,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multiple authenticated requests are pending. You can approve them batches, or request they all proceed individually."
+            "value" : "Multiple authenticated requests are pending. You can approve them in batches, or handle them individually."
           }
         }
       }
@@ -19951,6 +19951,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Review"
+          }
+        }
+      }
+    },
+    "pending_requests_window_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending Requests"
           }
         }
       }

@@ -14,6 +14,8 @@ import SettingsKit
 @main
 struct SecretAgent: App {
 
+    @NSApplicationDelegateAdaptor private var appDelegate: SecretAgentAppDelegate
+
     @MainActor private let storeList: SecretStoreList = {
         let list = SecretStoreList()
         let cryptoKit = SecureEnclave.Store()
@@ -83,7 +85,7 @@ struct SecretAgent: App {
                 }
                 .task {
                     authenticationHandler.setPendingRequestHandler { @MainActor in
-                        openWindow(value: PendingRequestsViewIdentifier())
+                        openWindow(id: PendingRequestsView.windowID)
                     }
 
                 }
@@ -101,23 +103,32 @@ struct SecretAgent: App {
                     }
                 }
         }
-        WindowGroup(for: PendingRequestsViewIdentifier.self) { _ in
-            pendingView
-        }
-        .windowStyle(.hiddenTitleBar)
-        .windowResizability(.contentSize)
-    }
-
-    @ViewBuilder
-    var pendingView: some View {
-        if !authenticationHandler.batchableRequests.isEmpty {
+        // A single-instance scene: opening it again brings the existing window forward. With
+        // WindowGroup, requests arriving together each opened their own copy of the window.
+        Window(Text(.pendingRequestsWindowTitle), id: PendingRequestsView.windowID) {
             PendingRequestsView(authenticationHandler: authenticationHandler)
         }
+        .windowStyle(.hiddenTitleBar)
+        // Window may grow but not shrink below the view's minimum frame.
+        .windowResizability(.contentMinSize)
+        // Window stays above other app windows without taking keyboard focus from them.
+        .windowLevel(.floating)
+        .defaultLaunchBehavior(.suppressed)
+        // A restored window would show requests from before the relaunch, which no longer exist.
+        .restorationBehavior(.disabled)
     }
 
 }
 
-struct PendingRequestsViewIdentifier: Codable, Hashable {}
+final class SecretAgentAppDelegate: NSObject, NSApplicationDelegate {
+
+    // SwiftUI quits an app when the last window of a Window scene closes.
+    // The agent must keep serving the socket after the pending-requests window closes.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
+}
 
 extension EnvironmentValues {
 
