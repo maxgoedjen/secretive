@@ -99,7 +99,6 @@ struct PendingRequestsView: View {
             guard settingsStore.showDockItemWithPendingRequestsScreen else { return }
             var process = ProcessSerialNumber(highLongOfPSN: 0, lowLongOfPSN: UInt32(kCurrentProcess))
             unsafe TransformProcessType(&process, ProcessApplicationTransformState(kProcessTransformToForegroundApplication))
-            NSApplication.shared.dockTile.showsApplicationBadge = true
             NSApplication.shared.dockTile.display()
             NSApplication.shared.requestUserAttention(.criticalRequest)
         }
