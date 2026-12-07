@@ -21,6 +21,7 @@ extension SecureEnclave {
                 kSecClass: kSecClassKey,
                 kSecAttrKeyType: Constants.oldKeyType,
                 kSecAttrApplicationTag: SecureEnclave.Store.Constants.keyTag,
+                kSecAttrKeySizeInBits: 256,
                 kSecAttrKeyClass: kSecAttrKeyClassPrivate,
                 kSecReturnRef: true,
                 kSecMatchLimit: kSecMatchLimitAll,
