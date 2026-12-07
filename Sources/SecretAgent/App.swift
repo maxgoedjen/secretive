@@ -56,10 +56,9 @@ struct SecretAgent: App {
                             do {
                                 let inputParser = try await XPCAgentInputParser()
                                 let hosts = try? await XPCHostsfileReader().read()
-                                for await message in session.messages {
+                                await session.serve { message in
                                     let request = try await inputParser.parse(data: message)
-                                    let agentResponse = await agent.handle(request: request, provenance: session.provenance, hosts: hosts)
-                                    try session.write(agentResponse)
+                                    return await agent.handle(request: request, provenance: session.provenance, hosts: hosts)
                                 }
                             } catch {
                                 try? session.close()
