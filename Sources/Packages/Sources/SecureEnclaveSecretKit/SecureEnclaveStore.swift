@@ -116,6 +116,10 @@ extension SecureEnclave {
                 let created = try CryptoKit.SecureEnclave.P256.Signing.PrivateKey(accessControl: access!)
                 dataRep = created.dataRepresentation
                 publicKey = created.publicKey.x963Representation
+            case .ecdsa384:
+                let created = try CryptoKit.SecureEnclave.Backport.P384.Signing.PrivateKey(accessControl: access!)
+                dataRep = created.dataRepresentation
+                publicKey = created.publicKey.x963Representation
             case .mldsa65:
                 guard #available(macOS 26.0, *) else { throw Attributes.UnsupportedOptionError() }
                 let created = try CryptoKit.SecureEnclave.MLDSA65.PrivateKey(accessControl: access!)
@@ -177,8 +181,10 @@ extension SecureEnclave {
             }
             return KeyAvailability(
                 available: [
+                    .ecdsa384,
+                ] + (isAtLeastMacOS26 ? macOS26Keys : []) + [
                     .ecdsa256,
-                ] + (isAtLeastMacOS26 ? macOS26Keys : []),
+                ],
                 unavailable: (isAtLeastMacOS26 ? [] : macOS26Keys).map {
                     KeyAvailability.UnavailableKeyType(keyType: $0, reason: .macOSUpdateRequired)
                 }
@@ -216,6 +222,9 @@ extension SecureEnclave.Store {
                 switch attributes.keyType {
                 case .ecdsa256:
                     let key = try CryptoKit.SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: keyData)
+                    publicKey = key.publicKey.x963Representation
+                case .ecdsa384:
+                    let key = try CryptoKit.SecureEnclave.Backport.P384.Signing.PrivateKey(dataRepresentation: keyData)
                     publicKey = key.publicKey.x963Representation
                 case .mldsa65:
                     guard #available(macOS 26.0, *)  else { throw UnsupportedAlgorithmError() }
