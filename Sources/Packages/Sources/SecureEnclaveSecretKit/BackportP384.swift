@@ -84,7 +84,7 @@ extension CryptoKit.SecureEnclave {
 
                     public func signature(for data: Data) throws -> CryptoKit.P384.Signing.ECDSASignature {
                         var signError: SecurityError?
-                        guard let signature = unsafe SecKeyCreateSignature(key, .ecdsaSignatureMessageX962SHA256, data as CFData, &signError) else {
+                        guard let signature = unsafe SecKeyCreateSignature(key, .ecdsaSignatureMessageX962SHA384, data as CFData, &signError) else {
                             throw unsafe SigningError(error: signError)
                         }
                         return try .init(derRepresentation: signature as Data)
