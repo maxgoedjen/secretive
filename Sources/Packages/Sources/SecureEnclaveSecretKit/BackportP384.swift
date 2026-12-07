@@ -7,6 +7,10 @@ extension CryptoKit.SecureEnclave {
 
     public enum Backport {
 
+        // P384 keys appear to  be supported in the Secure Enclave, but aren't properly expressed
+        // as CryptoKit keys. This is an implementation that (hopefully) behaves the same way as
+        // CryptoKit's implementation, in a way that should just enable this to be deleted and
+        // function identically if Apple exposes it.
         public enum P384 : Sendable {
 
             public enum Signing : Sendable {
