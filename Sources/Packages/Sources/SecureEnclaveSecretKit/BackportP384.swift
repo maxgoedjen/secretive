@@ -50,8 +50,8 @@ extension CryptoKit.SecureEnclave {
                         self.dataRepresentation = createdAttributes["toid" as CFString] as! Data
                     }
 
-                    public init(dataRepresentation: Data) throws {
-                        let queryAttributes = KeychainDictionary([
+                    public init(dataRepresentation: Data, authenticationContext: LAContext? = nil) throws {
+                        var mutableAttributes: [CFString: Any] = [
                             kSecClass: kSecClassKey,
                             kSecAttrKeyClass: kSecAttrKeyClassPrivate,
                             kSecAttrKeyType: kSecAttrKeyTypeECSECPrimeRandom,
@@ -60,18 +60,22 @@ extension CryptoKit.SecureEnclave {
                             kSecReturnRef: true,
                             kSecMatchLimit: kSecMatchLimitAll,
                             kSecReturnAttributes: true
-                            ])
+                            ]
+                        if let authenticationContext {
+                            mutableAttributes[kSecUseAuthenticationContext] = authenticationContext
+                        }
+                        let queryAttributes = KeychainDictionary(mutableAttributes)
                         var untyped: CFTypeRef?
                         unsafe SecItemCopyMatching(queryAttributes, &untyped)
                         guard let typed = untyped as? [[CFString: Any]],
-                              let matching = typed.first(where: {
-                                  let ref = $0[kSecValueRef] as! SecKey
-                                  let attributes = SecKeyCopyAttributes(ref) as! [CFString: Any]
+                              let matching = typed.map({ $0[kSecValueRef] as! SecKey })
+                            .first(where: {
+                                  let attributes = SecKeyCopyAttributes($0) as! [CFString: Any]
                                   return attributes["toid" as CFString] as? Data == dataRepresentation
                               }),
-                              let publicKeySecRef = SecKeyCopyPublicKey(matching[kSecValueRef] as! SecKey)
+                              let publicKeySecRef = SecKeyCopyPublicKey(matching)
                         else { throw CouldNotLoadKeyError()}
-                        key = matching[kSecValueRef] as! SecKey
+                        key = matching
                         let publicKeyAttributes = SecKeyCopyAttributes(publicKeySecRef) as! [CFString: Any]
                         let publicKey = publicKeyAttributes[kSecValueData] as! Data
                         self.publicKey = try .init(x963Representation: publicKey)
@@ -83,7 +87,7 @@ extension CryptoKit.SecureEnclave {
                         guard let signature = unsafe SecKeyCreateSignature(key, .ecdsaSignatureMessageX962SHA256, data as CFData, &signError) else {
                             throw unsafe SigningError(error: signError)
                         }
-                        return try .init(rawRepresentation: signature as Data)
+                        return try .init(derRepresentation: signature as Data)
                     }
 
                 }
