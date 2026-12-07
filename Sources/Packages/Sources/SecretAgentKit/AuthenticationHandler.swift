@@ -161,8 +161,7 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
                     }
                     try await Task.sleep(for: .milliseconds(100))
                 }
-                // If we're no longer waiting and no existing auth context is returned, the user canceled.
-                throw CancellationError()
+                return try approvedContextOrCancel(for: request)
             }
         }
 
@@ -207,7 +206,7 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
             }
             try await Task.sleep(for: .milliseconds(100))
         }
-        throw CancellationError()
+        return try approvedContextOrCancel(for: request)
 
     }
 
@@ -222,6 +221,16 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
     private func existingAuthenticationContext(for request: SignatureRequest) -> (any AuthenticationContextProtocol)? {
         guard let authenticated = authenticatedContexts[request.secret], authenticated.valid(for: request) else { return nil }
         return authenticated
+    }
+
+    /// Call once a request is no longer waiting. requestAuthentication removes the requests it handled
+    /// whether or not they were approved, so the request may still have an approved context.
+    private func approvedContextOrCancel(for request: SignatureRequest) throws -> any AuthenticationContextProtocol {
+        guard let approved = existingAuthenticationContext(for: request) else {
+            throw CancellationError()
+        }
+        logger.log("Explicit auth context found")
+        return approved
     }
 
     public func persistAuthentication<SecretType: Secret>(secret: SecretType, forDuration duration: TimeInterval) async throws {
