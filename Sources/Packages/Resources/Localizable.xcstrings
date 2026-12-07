@@ -8592,6 +8592,17 @@
         }
       }
     },
+    "create_secret_p256_warning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P256 ECDSA keys may be vulnerable to undisclosed attacks. Creation is currently supported for compatibility reasons, but it’s strongly recommended you use ECDSA P384 keys."
+          }
+        }
+      }
+    },
     "create_secret_protection_level_title" : {
       "extractionState" : "manual",
       "localizations" : {
