@@ -104,9 +104,15 @@ extension SecureEnclave {
             case .unknown:
                 fatalError()
             }
+            let accessibility = switch attributes.authentication {
+            case .biometryCurrent, .presenceRequired, .notRequiredWhileUnlocked, .unknown:
+                kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            case .notRequiredAfterFirstUnlock:
+                kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            }
             let access =
             unsafe SecAccessControlCreateWithFlags(kCFAllocatorDefault,
-                                                kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+                                                accessibility,
                                                 flags,
                                                 &accessError)
             if let error = unsafe accessError {
