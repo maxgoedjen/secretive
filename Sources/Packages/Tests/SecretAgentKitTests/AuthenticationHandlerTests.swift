@@ -166,4 +166,29 @@ public struct TestSecret: Secret {
 
     }
 
+    // The agent cancels a request when its client disconnects. Its Touch ID prompt must close,
+    // and the request must leave the pending list.
+    @Test func cancelledIndividualRequestDismissesPrompt() async throws {
+        let context = TestContext(authenticationRequirement: .presenceRequired, testEvaluationResult: true)
+        let request = SignatureRequest(secret: .init(context.secret), provenance: .test, target: nil)
+        let task = Task { try await handler.authenticatedContext(for: request, context: context) }
+        try await waitUntil { !handler.batchableRequests.isEmpty }
+        task.cancel()
+        try await waitUntil { context.canceled }
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(handler.batchableRequests.isEmpty)
+    }
+
+    /// Waits until `condition` holds, and records an issue if it doesn't within `timeout`.
+    private func waitUntil(timeout: Duration = .seconds(2), _ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + timeout
+        while !condition() {
+            guard ContinuousClock.now < deadline else {
+                Issue.record("Condition not met within \(timeout)")
+                return
+            }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
 }

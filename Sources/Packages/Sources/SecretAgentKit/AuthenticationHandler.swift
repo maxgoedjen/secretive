@@ -175,9 +175,16 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
             return result
         }
         activeTask = currentTask
-        let result = try await currentTask.value
+        let result = try await withTaskCancellationHandler {
+            try await currentTask.value
+        } onCancel: {
+            // The client went away: dismiss its prompt instead of leaving it on screen.
+            currentTask.cancel()
+            Task { await context.cancel() }
+        }
         activeTask = nil
         activeContext = nil
+        try Task.checkCancellation()
         if result == false && currentTask.isCancelled == false {
             waitingRequests.remove(request)
             throw CancellationError()
