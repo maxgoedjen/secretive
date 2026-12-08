@@ -4998,6 +4998,12 @@
             "state" : "translated",
             "value" : "Connecting to unknown host"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在連線至未知主機"
+          }
         }
       }
     },
@@ -5008,6 +5014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecting to %1$(username)@@%2$(host)@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在連線至 %1$(username)@@%2$(host)@"
           }
         }
       }
@@ -5392,6 +5404,12 @@
             "state" : "translated",
             "value" : "sign multiple requests from “%1$(appName)@” using secret “%2$(secretName)@”"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Secret「%2$(secretName)@」簽署來自「%1$(appName)@」的多個請求"
+          }
         }
       }
     },
@@ -5761,8 +5779,8 @@
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "用Secret「%2$(targetName)@」認證来自「%1$(appName)@」的请求"
+            "state" : "translated",
+            "value" : "使用 Secret「%3$(secretName)@」簽署來自「%1$(appName)@」連線至「%2$(targetName)@」的請求"
           }
         }
       }
@@ -5947,8 +5965,8 @@
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "用Secret「%2$(appName)@」認證来自「%1$(namespace)@」的请求"
+            "state" : "translated",
+            "value" : "使用 Secret「%3$(secretName)@」簽署來自「%2$(appName)@」的「%1$(namespace)@」請求"
           }
         }
       }
@@ -5960,6 +5978,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signing for %1$(namespace)@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在為 %1$(namespace)@ 簽署"
           }
         }
       }
@@ -5978,6 +6002,12 @@
             "state" : "translated",
             "value" : "Opções críticas"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關鍵選項"
+          }
         }
       }
     },
@@ -5994,6 +6024,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Extensões"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擴充功能"
           }
         }
       }
@@ -6012,6 +6048,12 @@
             "state" : "translated",
             "value" : "ID da Chave"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鑰 ID"
+          }
         }
       }
     },
@@ -6028,6 +6070,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminho do Certificado"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "憑證路徑"
           }
         }
       }
@@ -6046,6 +6094,12 @@
             "state" : "translated",
             "value" : "Entidades Principais"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權主體"
+          }
         }
       }
     },
@@ -6062,6 +6116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Número de Série"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "序號"
           }
         }
       }
@@ -6080,6 +6140,12 @@
             "state" : "translated",
             "value" : "Impressão Digital da Chave Pública"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公鑰指紋"
+          }
         }
       }
     },
@@ -6096,6 +6162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impressão Digital da AC de Assinatura"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "簽署 CA 指紋"
           }
         }
       }
@@ -6114,6 +6186,12 @@
             "state" : "translated",
             "value" : "Válido após"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生效時間"
+          }
         }
       }
     },
@@ -6130,6 +6208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Válido até"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期時間"
           }
         }
       }
@@ -6148,11 +6232,24 @@
             "state" : "translated",
             "value" : "Intervalo de validade"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有效期間"
+          }
         }
       }
     },
     "Certificates" : {
-
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "憑證"
+          }
+        }
+      }
     },
     "certificates_section_title" : {
       "extractionState" : "manual",
@@ -6161,6 +6258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Certificates"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "憑證"
           }
         }
       }
@@ -6728,6 +6831,12 @@
             "state" : "translated",
             "value" : "No authentication is required, and you will be notified when a secret is used. Use is allowed even when your Mac is locked."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無需驗證，使用 Secret 時會通知您。即使在 Mac 鎖定狀態下也允許使用。"
+          }
         }
       }
     },
@@ -6738,6 +6847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow While Locked and Notify"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鎖定時允許使用並通知"
           }
         }
       }
@@ -8599,6 +8714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "P256 ECDSA keys may be vulnerable to undisclosed attacks. Creation is currently supported for compatibility reasons, but it’s strongly recommended you use ECDSA P384 keys."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P256 ECDSA 金鑰可能存在未公開的攻擊風險。目前僅為相容性保留建立功能，強烈建議改用 ECDSA P384 金鑰。"
           }
         }
       }
@@ -13601,6 +13722,12 @@
             "state" : "translated",
             "value" : "seu_email@exemplo.com.br"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your_email@example.com"
+          }
         }
       }
     },
@@ -13618,6 +13745,12 @@
             "state" : "translated",
             "value" : "O endereço de email que você definiu quando configurou o git (visível no gitconfig)."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git 設定時所使用的電子郵件地址（可於 gitconfig 中查看）。"
+          }
         }
       }
     },
@@ -13634,6 +13767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Endereço de email"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電子郵件地址"
           }
         }
       }
@@ -19941,6 +20080,12 @@
             "state" : "translated",
             "value" : "Multiple authenticated requests are pending. You can approve them batches, or request they all proceed individually."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多個驗證需求等待處理中，你可以批次授權或逐一授權。"
+          }
         }
       }
     },
@@ -19952,6 +20097,12 @@
             "state" : "translated",
             "value" : "Review as Batch"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批次授權"
+          }
         }
       }
     },
@@ -19962,6 +20113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Review"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授權"
           }
         }
       }
@@ -20352,6 +20509,12 @@
             "state" : "translated",
             "value" : "Nome"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱"
+          }
         }
       }
     },
@@ -20368,6 +20531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome do Certificado"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "憑證名稱"
           }
         }
       }
@@ -20570,6 +20739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Certificados correspondentes"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相符的憑證"
           }
         }
       }
@@ -22056,6 +22231,12 @@
             "state" : "translated",
             "value" : "Agent"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
         }
       }
     },
@@ -22066,6 +22247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show Pending Requests Screen"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示待授權視窗"
           }
         }
       }
@@ -22078,6 +22265,12 @@
             "state" : "translated",
             "value" : "Pending Requests Screen"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待授權視窗"
+          }
         }
       }
     },
@@ -22089,6 +22282,12 @@
             "state" : "translated",
             "value" : "Show Dock Item for Pending Requests Screen"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示待授權視窗時於 Dock 顯示圖示"
+          }
         }
       }
     },
@@ -22099,6 +22298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimum Pending Requests Before Pending Screen"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示待授權視窗所需最小請求數"
           }
         }
       }
@@ -24503,8 +24708,8 @@
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用Secret「%1$(secretName)@」"
+            "state" : "translated",
+            "value" : "使用 Secret「%1$(secretName)@」連線至 %2$(username)@@%3$(host)@"
           }
         }
       }
@@ -25061,8 +25266,8 @@
         },
         "zh-Hant" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "使用Secret「%1$(secretName)@」"
+            "state" : "translated",
+            "value" : "使用 Secret「%1$(secretName)@」進行 %2$(namespace)@ 簽署"
           }
         }
       }
