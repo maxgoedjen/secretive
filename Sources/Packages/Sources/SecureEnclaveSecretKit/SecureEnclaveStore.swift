@@ -17,6 +17,7 @@ extension SecureEnclave {
         }
         public let id = UUID()
         public let name = String(localized: .secureEnclave)
+        private let logger = Logger(subsystem: "com.maxgoedjen.secretive.secureenclave", category: "SecureEnclaveStore")
 
         /// Initializes a Store.
         @MainActor public init() {
@@ -118,36 +119,46 @@ extension SecureEnclave {
             if let error = unsafe accessError {
                 throw unsafe error.takeRetainedValue() as Error
             }
-            let dataRep: Data
-            let publicKey: Data
-            switch attributes.keyType {
-            case .ecdsa256:
-                let created = try CryptoKit.SecureEnclave.P256.Signing.PrivateKey(accessControl: access!)
-                dataRep = created.dataRepresentation
-                publicKey = created.publicKey.x963Representation
-            case .ecdsa384:
-                let created = try CryptoKit.SecureEnclave.Backport.P384.Signing.PrivateKey(accessControl: access!)
-                dataRep = created.dataRepresentation
-                publicKey = created.publicKey.x963Representation
-            case .mldsa65:
-                guard #available(macOS 26.0, *) else { throw Attributes.UnsupportedOptionError() }
-                let created = try CryptoKit.SecureEnclave.MLDSA65.PrivateKey(accessControl: access!)
-                dataRep = created.dataRepresentation
-                publicKey = created.publicKey.rawRepresentation
-            case .mldsa87:
-                guard #available(macOS 26.0, *) else { throw Attributes.UnsupportedOptionError() }
-                let created = try CryptoKit.SecureEnclave.MLDSA87.PrivateKey(accessControl: access!)
-                dataRep = created.dataRepresentation
-                publicKey = created.publicKey.rawRepresentation
-            default:
-                throw Attributes.UnsupportedOptionError()
+            var createdP384Key: SecKey?
+            do {
+                let dataRep: Data
+                let publicKey: Data
+                switch attributes.keyType {
+                case .ecdsa256:
+                    let created = try CryptoKit.SecureEnclave.P256.Signing.PrivateKey(accessControl: access!)
+                    dataRep = created.dataRepresentation
+                    publicKey = created.publicKey.x963Representation
+                case .ecdsa384:
+                    let created = try CryptoKit.SecureEnclave.Backport.P384.Signing.PrivateKey(accessControl: access!)
+                    createdP384Key = created.key
+                    dataRep = created.dataRepresentation
+                    publicKey = created.publicKey.x963Representation
+                case .mldsa65:
+                    guard #available(macOS 26.0, *) else { throw Attributes.UnsupportedOptionError() }
+                    let created = try CryptoKit.SecureEnclave.MLDSA65.PrivateKey(accessControl: access!)
+                    dataRep = created.dataRepresentation
+                    publicKey = created.publicKey.rawRepresentation
+                case .mldsa87:
+                    guard #available(macOS 26.0, *) else { throw Attributes.UnsupportedOptionError() }
+                    let created = try CryptoKit.SecureEnclave.MLDSA87.PrivateKey(accessControl: access!)
+                    dataRep = created.dataRepresentation
+                    publicKey = created.publicKey.rawRepresentation
+                default:
+                    throw Attributes.UnsupportedOptionError()
+                }
+                let id = try saveKey(dataRep, name: name, attributes: attributes)
+                await reloadSecrets()
+                return Secret(id: id, name: name, publicKey: publicKey, attributes: attributes)
+            } catch {
+                if let createdP384Key {
+                    deleteBackportP384Key(createdP384Key)
+                }
+                throw error
             }
-            let id = try saveKey(dataRep, name: name, attributes: attributes)
-            await reloadSecrets()
-            return Secret(id: id, name: name, publicKey: publicKey, attributes: attributes)
         }
 
         public func delete(secret: Secret) async throws {
+            let backingP384Key = try backportP384Key(for: secret)
             let deleteAttributes = KeychainDictionary([
                 kSecClass: Constants.keyClass,
                 kSecAttrService: Constants.keyTag,
@@ -157,6 +168,9 @@ extension SecureEnclave {
             let status = SecItemDelete(deleteAttributes)
             if status != errSecSuccess {
                 throw KeychainError(statusCode: status)
+            }
+            if let backingP384Key {
+                deleteBackportP384Key(backingP384Key)
             }
             await reloadSecrets()
         }
@@ -287,6 +301,40 @@ extension SecureEnclave.Store {
         return id
     }
     
+    /// The Secure Enclave key backing a secret's P384 component, if the secret has one and it still exists.
+    private func backportP384Key(for secret: SecureEnclave.Secret) throws -> SecKey? {
+        guard secret.keyType == .ecdsa384 else { return nil }
+        let queryAttributes = KeychainDictionary([
+            kSecClass: Constants.keyClass,
+            kSecAttrService: Constants.keyTag,
+            kSecUseDataProtectionKeychain: true,
+            kSecAttrAccount: secret.id,
+            kSecReturnData: true,
+        ])
+        var untyped: CFTypeRef?
+        let status = unsafe SecItemCopyMatching(queryAttributes, &untyped)
+        if status != errSecSuccess {
+            throw KeychainError(statusCode: status)
+        }
+        guard let keyData = untyped as? Data else {
+            throw MissingAttributesError()
+        }
+        do {
+            return try CryptoKit.SecureEnclave.Backport.P384.Signing.PrivateKey(dataRepresentation: keyData).key
+        } catch is CryptoKit.SecureEnclave.Backport.P384.Signing.PrivateKey.CouldNotLoadKeyError {
+            return nil
+        }
+    }
+
+    /// Failures are logged instead of thrown, because callers have already committed to their outcome by the time they clean up.
+    /// A missing item is a failure too, since the key was resolved right before the call.
+    private func deleteBackportP384Key(_ key: SecKey) {
+        let deleteStatus = CryptoKit.SecureEnclave.Backport.P384.Signing.PrivateKey.delete(key)
+        if deleteStatus != errSecSuccess {
+            logger.error("Failed to delete backing P384 key: \(deleteStatus).")
+        }
+    }
+
 }
 
 extension SecureEnclave.Store {
