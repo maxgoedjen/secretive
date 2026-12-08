@@ -105,6 +105,12 @@ struct CreateSecretView<StoreType: SecretStoreModifiable>: View {
                                     .padding(.vertical, 3)
                                     .boxBackground(color: .orange)
                             }
+                            if keyType?.algorithm == .mldsaEcdsa384 {
+                                Text(.createSecretMldsaEcdsaWarning)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 3)
+                                    .boxBackground(color: .orange)
+                            }
                             if keyType?.algorithm == .ecdsa && keyType?.size == 256 {
                                 Text(.createSecretP256Warning)
                                     .padding(.horizontal, 10)

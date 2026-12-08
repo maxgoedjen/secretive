@@ -93,6 +93,14 @@ extension CryptoKit.SecureEnclave {
                         return try .init(derRepresentation: signature as Data)
                     }
 
+                    static func delete(_ key: SecKey) -> OSStatus {
+                        SecItemDelete(KeychainDictionary([
+                            kSecClass: kSecClassKey,
+                            kSecUseDataProtectionKeychain: true,
+                            kSecValueRef: key,
+                        ]))
+                    }
+
                 }
 
             }

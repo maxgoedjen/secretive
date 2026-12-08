@@ -59,7 +59,8 @@ extension Preview {
                 available: [
                     .ecdsa256,
                     .mldsa65,
-                    .mldsa87
+                    .mldsa87,
+                    .mldsa87ecdsa384
                 ],
                 unavailable: [
                     .init(keyType: .ecdsa384, reason: .macOSUpdateRequired)

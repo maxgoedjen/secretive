@@ -37,11 +37,15 @@ public struct KeyType: Hashable, Sendable, Codable, CustomStringConvertible {
     public static let ecdsa384 = KeyType(algorithm: .ecdsa, size: 384)
     public static let mldsa65 = KeyType(algorithm: .mldsa, size: 65)
     public static let mldsa87 = KeyType(algorithm: .mldsa, size: 87)
+    public static let mldsa87ecdsa384 = KeyType(algorithm: .mldsaEcdsa384, size: 87)
     public static let rsa2048 = KeyType(algorithm: .rsa, size: 2048)
 
+    /// Case names are persisted in the attributes of every stored secret, so renaming one makes existing secrets unreadable.
     public enum Algorithm: Hashable, Sendable, Codable {
         case ecdsa
         case mldsa
+        /// A composite of ML-DSA and ECDSA P-384, where the size refers to the ML-DSA parameter set.
+        case mldsaEcdsa384
         case rsa
     }
 
@@ -74,12 +78,17 @@ public struct KeyType: Hashable, Sendable, Codable, CustomStringConvertible {
             kSecAttrKeyTypeEC
         case .rsa:
             kSecAttrKeyTypeRSA
-        case .mldsa:
+        case .mldsa, .mldsaEcdsa384:
             nil
         }
     }
     
     public var description: String {
-        "\(algorithm)-\(size)"
+        switch algorithm {
+        case .mldsaEcdsa384:
+            "mldsa-\(size)+ecdsa-384"
+        default:
+            "\(algorithm)-\(size)"
+        }
     }
 }

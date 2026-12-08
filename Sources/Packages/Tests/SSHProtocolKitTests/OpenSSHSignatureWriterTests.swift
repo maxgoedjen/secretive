@@ -40,6 +40,24 @@ import SSHProtocolKit
         #expect(parsedS == Data([0x01] + Array(repeating: UInt8(0x02), count: 31)))
     }
 
+    @Test func mldsa87ecdsa384CompositeSignature() throws {
+        let mldsa = Data(repeating: 0x01, count: 4627)
+        let r = Data([UInt8(0x80)] + Array(repeating: UInt8(0x02), count: 47))
+        let s = Data([UInt8(0x00), 0x7f] + Array(repeating: UInt8(0x03), count: 46))
+
+        let response = writer.data(secret: Constants.mldsa87ecdsa384Secret, signature: mldsa + r + s)
+        let reader = OpenSSHReader(data: response)
+        _ = try reader.readNextBytes(as: UInt32.self)
+        #expect(try reader.readNextChunkAsString() == "ssh-mldsa87-p384")
+        let composite = try reader.readNextChunk()
+
+        #expect(composite.prefix(4627) == mldsa)
+        let ecdsaReader = OpenSSHReader(data: Data(composite.dropFirst(4627)))
+        #expect(try ecdsaReader.readNextChunk() == Data([0x00]) + r)
+        #expect(try ecdsaReader.readNextChunk() == Data([0x7f] + Array(repeating: UInt8(0x03), count: 46)))
+        #expect(throws: (any Error).self) { try ecdsaReader.readNextChunk() }
+    }
+
 }
 
 private extension OpenSSHSignatureWriterTests {
@@ -51,6 +69,16 @@ private extension OpenSSHSignatureWriterTests {
             publicKey: Data(repeating: 0x01, count: 65),
             attributes: Attributes(
                 keyType: KeyType(algorithm: .ecdsa, size: 256),
+                authentication: .notRequiredWhileUnlocked,
+                publicKeyAttribution: "test@example.com"
+            )
+        )
+        static let mldsa87ecdsa384Secret = TestSecret(
+            id: Data(),
+            name: "Test Key (ML-DSA 87 + ECDSA 384)",
+            publicKey: Data(repeating: 0x01, count: 2592 + 97),
+            attributes: Attributes(
+                keyType: .mldsa87ecdsa384,
                 authentication: .notRequiredWhileUnlocked,
                 publicKeyAttribution: "test@example.com"
             )
