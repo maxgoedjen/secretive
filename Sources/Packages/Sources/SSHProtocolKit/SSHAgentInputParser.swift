@@ -178,7 +178,7 @@ extension SSHAgentInputParser {
                             }
                         case "ssh-mldsa-87":
                             if #available(macOS 26.0, *) {
-                                let hostKey = try CryptoKit.MLDSA65.PublicKey(rawRepresentation: hostKeyData)
+                                let hostKey = try CryptoKit.MLDSA87.PublicKey(rawRepresentation: hostKeyData)
                                 guard hostKey.isValidSignature(signature, for: sessionID) else {
                                     throw AgentParsingError.incorrectSignature
                                 }
