@@ -22,6 +22,10 @@ public struct OpenSSHPublicKeyWriter: Sendable {
             // https://datatracker.ietf.org/doc/html/draft-sfluhrer-ssh-mldsa-05
             openSSHIdentifier(for: secret.keyType).lengthAndData +
             secret.publicKey.lengthAndData
+        case .mldsaEcdsa384:
+            // https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-01
+            openSSHIdentifier(for: secret.keyType).lengthAndData +
+            compositeMLDSAECDSAPublicKey(secret: secret).lengthAndData
         case .rsa:
             // https://datatracker.ietf.org/doc/html/rfc4253#section-6.6
             openSSHIdentifier(for: secret.keyType).lengthAndData +
@@ -83,6 +87,8 @@ extension OpenSSHPublicKeyWriter {
             "ssh-mldsa-65"
         case .mldsa87:
             "ssh-mldsa-87"
+        case .mldsa87ecdsa384:
+            "ssh-mldsa87-p384"
         case .rsa2048:
             "ssh-rsa"
         default:
@@ -106,6 +112,26 @@ extension OpenSSHPublicKeyWriter {
         let n = Data(data[8..<(9+length)])
         let e = Data(data[(2+9+length)...])
         return e.lengthAndData + n.lengthAndData
+    }
+
+    /// The fixed width ML-DSA public key followed by the ECDSA point as an SSH string.
+    func compositeMLDSAECDSAPublicKey<SecretType: Secret>(secret: SecretType) -> Data {
+        let expectedLength = Constants.mldsa87PublicKeyLength + Constants.ecdsa384PublicKeyLength
+        guard secret.keyType == .mldsa87ecdsa384, secret.publicKey.count == expectedLength else {
+            fatalError()
+        }
+        let mldsa = Data(secret.publicKey.prefix(Constants.mldsa87PublicKeyLength))
+        let ecdsa = Data(secret.publicKey.dropFirst(Constants.mldsa87PublicKeyLength))
+        return mldsa + ecdsa.lengthAndData
+    }
+
+}
+
+extension OpenSSHPublicKeyWriter {
+
+    enum Constants {
+        static let mldsa87PublicKeyLength = 2592
+        static let ecdsa384PublicKeyLength = 97
     }
 
 }

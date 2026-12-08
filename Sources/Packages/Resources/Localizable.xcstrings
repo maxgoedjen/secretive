@@ -8037,6 +8037,17 @@
         }
       }
     },
+    "create_secret_mldsa_ecdsa_warning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warning: ML-DSA + ECDSA hybrid keys follow a draft specification, and no widely used server is known to accept them yet. Please verify the server you'll be using this key for accepts ssh-mldsa87-p384 keys."
+          }
+        }
+      }
+    },
     "create_secret_mldsa_warning" : {
       "extractionState" : "manual",
       "localizations" : {

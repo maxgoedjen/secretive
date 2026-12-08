@@ -19,6 +19,9 @@ public struct OpenSSHSignatureWriter: Sendable {
         case .mldsa:
             // https://datatracker.ietf.org/doc/html/draft-sfluhrer-ssh-mldsa-05
             mldsaSignature(signature, keyType: secret.keyType)
+        case .mldsaEcdsa384:
+            // https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-01
+            compositeMLDSAECDSASignature(signature, keyType: secret.keyType)
         case .rsa:
             // https://datatracker.ietf.org/doc/html/rfc4253#section-6.6
             rsaSignature(signature)
@@ -73,6 +76,30 @@ extension OpenSSHSignatureWriter {
         return mutSignedData
     }
 
+    /// Expects the fixed width ML-DSA signature followed by the fixed width ECDSA r and s values.
+    func compositeMLDSAECDSASignature(_ rawRepresentation: Data, keyType: KeyType) -> Data {
+        let expectedLength = Constants.mldsa87SignatureLength + Constants.ecdsa384SignatureLength
+        guard keyType == .mldsa87ecdsa384, rawRepresentation.count == expectedLength else {
+            fatalError()
+        }
+        let mldsa = Data(rawRepresentation.prefix(Constants.mldsa87SignatureLength))
+        let ecdsa = Data(rawRepresentation.dropFirst(Constants.mldsa87SignatureLength))
+        let componentLength = Constants.ecdsa384SignatureLength / 2
+        let r = mpint(fromFixedWidthPositiveBytes: Data(ecdsa.prefix(componentLength)))
+        let s = mpint(fromFixedWidthPositiveBytes: Data(ecdsa.dropFirst(componentLength)))
+
+        var signatureChunk = Data()
+        signatureChunk.append(mldsa)
+        signatureChunk.append(r.lengthAndData)
+        signatureChunk.append(s.lengthAndData)
+        var mutSignedData = Data()
+        var sub = Data()
+        sub.append(OpenSSHPublicKeyWriter().openSSHIdentifier(for: keyType).lengthAndData)
+        sub.append(signatureChunk.lengthAndData)
+        mutSignedData.append(sub.lengthAndData)
+        return mutSignedData
+    }
+
     func rsaSignature(_ rawRepresentation: Data) -> Data {
         var mutSignedData = Data()
         var sub = Data()
@@ -80,6 +107,15 @@ extension OpenSSHSignatureWriter {
         sub.append(rawRepresentation.lengthAndData)
         mutSignedData.append(sub.lengthAndData)
         return mutSignedData
+    }
+
+}
+
+extension OpenSSHSignatureWriter {
+
+    enum Constants {
+        static let mldsa87SignatureLength = 4627
+        static let ecdsa384SignatureLength = 96
     }
 
 }

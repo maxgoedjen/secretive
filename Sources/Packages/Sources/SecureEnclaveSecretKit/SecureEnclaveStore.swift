@@ -75,6 +75,10 @@ extension SecureEnclave {
                 guard #available(macOS 26.0, *)  else { throw UnsupportedAlgorithmError() }
                 let key = try CryptoKit.SecureEnclave.MLDSA87.PrivateKey(dataRepresentation: keyData, authenticationContext: context)
                 return try key.signature(for: data)
+            case .mldsa87ecdsa384:
+                guard #available(macOS 26.0, *)  else { throw UnsupportedAlgorithmError() }
+                let key = try MLDSA87P384PrivateKey(dataRepresentation: keyData, authenticationContext: context)
+                return try key.signature(for: data)
             default:
                 throw UnsupportedAlgorithmError()
             }
@@ -143,6 +147,12 @@ extension SecureEnclave {
                     let created = try CryptoKit.SecureEnclave.MLDSA87.PrivateKey(accessControl: access!)
                     dataRep = created.dataRepresentation
                     publicKey = created.publicKey.rawRepresentation
+                case .mldsa87ecdsa384:
+                    guard #available(macOS 26.0, *) else { throw Attributes.UnsupportedOptionError() }
+                    let created = try MLDSA87P384PrivateKey(accessControl: access!)
+                    createdP384Key = created.ecdsa.key
+                    dataRep = try created.dataRepresentation
+                    publicKey = created.publicKey
                 default:
                     throw Attributes.UnsupportedOptionError()
                 }
@@ -196,7 +206,7 @@ extension SecureEnclave {
         }
         
         public let supportedKeyTypes: KeyAvailability = {
-            let macOS26Keys: [KeyType] = [.mldsa65, .mldsa87]
+            let macOS26Keys: [KeyType] = [.mldsa65, .mldsa87, .mldsa87ecdsa384]
             let isAtLeastMacOS26 = if #available(macOS 26, *) {
                 true
             } else {
@@ -257,6 +267,10 @@ extension SecureEnclave.Store {
                     guard #available(macOS 26.0, *)  else { throw UnsupportedAlgorithmError() }
                     let key = try CryptoKit.SecureEnclave.MLDSA87.PrivateKey(dataRepresentation: keyData)
                     publicKey = key.publicKey.rawRepresentation
+                case .mldsa87ecdsa384:
+                    guard #available(macOS 26.0, *)  else { throw UnsupportedAlgorithmError() }
+                    let key = try SecureEnclave.MLDSA87P384PrivateKey(dataRepresentation: keyData)
+                    publicKey = key.publicKey
                 default:
                     throw UnsupportedAlgorithmError()
                 }
@@ -303,7 +317,7 @@ extension SecureEnclave.Store {
     
     /// The Secure Enclave key backing a secret's P384 component, if the secret has one and it still exists.
     private func backportP384Key(for secret: SecureEnclave.Secret) throws -> SecKey? {
-        guard secret.keyType == .ecdsa384 else { return nil }
+        guard secret.keyType == .ecdsa384 || secret.keyType == .mldsa87ecdsa384 else { return nil }
         let queryAttributes = KeychainDictionary([
             kSecClass: Constants.keyClass,
             kSecAttrService: Constants.keyTag,
@@ -316,8 +330,12 @@ extension SecureEnclave.Store {
         if status != errSecSuccess {
             throw KeychainError(statusCode: status)
         }
-        guard let keyData = untyped as? Data else {
+        guard var keyData = untyped as? Data else {
             throw MissingAttributesError()
+        }
+        if secret.keyType == .mldsa87ecdsa384 {
+            guard #available(macOS 26.0, *) else { throw UnsupportedAlgorithmError() }
+            keyData = try JSONDecoder().decode(SecureEnclave.MLDSA87P384PrivateKey.Representation.self, from: keyData).ecdsa
         }
         do {
             return try CryptoKit.SecureEnclave.Backport.P384.Signing.PrivateKey(dataRepresentation: keyData).key
