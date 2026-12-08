@@ -16,7 +16,12 @@ public struct SSHAgentInputParser: SSHAgentInputParserProtocol {
     private let logger = Logger(subsystem: "com.maxgoedjen.secretive.secretagent", category: "InputParser")
 
     public init() {
-        assert(Bundle.main.bundleURL.pathExtension == "xpc" || ProcessInfo.processInfo.processName == "xctest", "Potentially unsafe parsing code should run in an XPC service")
+        assert(
+            Bundle.main.bundleURL.pathExtension == "xpc" ||
+            ProcessInfo.processInfo.processName == "xctest" ||
+            ProcessInfo.processInfo.processName == "swiftpm-testing-helper",
+            "Potentially unsafe parsing code should run in an XPC service"
+        )
     }
 
     public func parse(data: Data) throws(AgentParsingError) -> SSHAgent.Request {
@@ -114,9 +119,16 @@ extension SSHAgentInputParser {
         let hasSignature = try payloadReader.readNextByteAsBool()
         let algorithm = try payloadReader.readNextChunkAsString()
         let publicKeyReader = try payloadReader.readNextChunkAsSubReader()
-        _ = try publicKeyReader.readNextChunk()
-        _ = try publicKeyReader.readNextChunk()
-        let publicKey = try publicKeyReader.readNextChunk()
+        let publicKeyType = try publicKeyReader.readNextChunkAsString()
+        let publicKey: Data
+        if publicKeyType.hasPrefix("ecdsa-sha2-") || publicKeyType == "ssh-rsa" {
+            _ = try publicKeyReader.readNextChunk() // curve name or RSA exponent
+            publicKey = try publicKeyReader.readNextChunk()
+        } else if publicKeyType == "ssh-mldsa87-p384" {
+            publicKey = try compositeMLDSA87P384PublicKey(from: publicKeyReader.readNextChunk())
+        } else {
+            publicKey = try publicKeyReader.readNextChunk()
+        }
         let hostKeyReader = try payloadReader.readNextChunkAsSubReader()
         _ = try hostKeyReader.readNextChunk()
         let hostKey = try hostKeyReader.readNextChunk()
@@ -127,6 +139,18 @@ extension SSHAgentInputParser {
             publicKey: publicKey,
             hostKey: hostKey,
         )
+    }
+
+    /// Converts the fixed width ML-DSA key and ECDSA point SSH string into the raw concatenation stored by secrets.
+    func compositeMLDSA87P384PublicKey(from composite: Data) throws(OpenSSHReaderError) -> Data {
+        let mldsaLength = OpenSSHPublicKeyWriter.Constants.mldsa87PublicKeyLength
+        guard composite.count > mldsaLength else { throw .incorrectFormat }
+        let ecdsaReader = OpenSSHReader(data: Data(composite.dropFirst(mldsaLength)))
+        let ecdsa = try ecdsaReader.readNextChunk()
+        guard ecdsaReader.done, ecdsa.count == OpenSSHPublicKeyWriter.Constants.ecdsa384PublicKeyLength else {
+            throw .incorrectFormat
+        }
+        return Data(composite.prefix(mldsaLength)) + ecdsa
     }
 
     func protocolExtension(from data: Data) throws(AgentParsingError) -> SSHAgent.ProtocolExtension {
