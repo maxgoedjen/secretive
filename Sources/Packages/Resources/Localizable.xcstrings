@@ -4998,6 +4998,12 @@
             "state" : "translated",
             "value" : "Connecting to unknown host"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion à un hôte inconnu"
+          }
         }
       }
     },
@@ -5008,6 +5014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecting to %1$(username)@@%2$(host)@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion à %1$(username)@@%2$(host)@"
           }
         }
       }
@@ -5392,6 +5404,12 @@
             "state" : "translated",
             "value" : "sign multiple requests from “%1$(appName)@” using secret “%2$(secretName)@”"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "signer plusieurs requêtes de « %1$(appName)@ » en utilisant le secret « %2$(secretName)@ »"
+          }
         }
       }
     },
@@ -5647,8 +5665,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "signer une requête de “%1$(appName)@” en utilisant le secret “%2$(targetName)@”"
+            "state" : "translated",
+            "value" : "signer une requête de « %1$(appName)@ » pour se connecter à « %2$(targetName)@ » en utilisant le secret « %3$(secretName)@ »"
           }
         },
         "he" : {
@@ -5833,8 +5851,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "signer une requête de “%1$(namespace)@” en utilisant le secret “%2$(appName)@”"
+            "state" : "translated",
+            "value" : "signer une requête %1$(namespace)@ de « %2$(appName)@ » en utilisant le secret « %3$(secretName)@ »"
           }
         },
         "he" : {
@@ -5961,6 +5979,12 @@
             "state" : "translated",
             "value" : "Signing for %1$(namespace)@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signature pour %1$(namespace)@"
+          }
         }
       }
     },
@@ -5977,6 +6001,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opções críticas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options critiques"
           }
         }
       }
@@ -5995,6 +6025,12 @@
             "state" : "translated",
             "value" : "Extensões"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extensions"
+          }
         }
       }
     },
@@ -6011,6 +6047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ID da Chave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID de la clé"
           }
         }
       }
@@ -6029,6 +6071,12 @@
             "state" : "translated",
             "value" : "Caminho do Certificado"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chemin du certificat"
+          }
         }
       }
     },
@@ -6045,6 +6093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entidades Principais"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Principaux"
           }
         }
       }
@@ -6063,6 +6117,12 @@
             "state" : "translated",
             "value" : "Número de Série"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numéro de série"
+          }
         }
       }
     },
@@ -6079,6 +6139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impressão Digital da Chave Pública"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empreinte de la clé publique"
           }
         }
       }
@@ -6097,6 +6163,12 @@
             "state" : "translated",
             "value" : "Impressão Digital da AC de Assinatura"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empreinte de l’autorité de signature"
+          }
         }
       }
     },
@@ -6113,6 +6185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Válido após"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valide après"
           }
         }
       }
@@ -6131,6 +6209,12 @@
             "state" : "translated",
             "value" : "Válido até"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valide jusqu’au"
+          }
         }
       }
     },
@@ -6148,11 +6232,24 @@
             "state" : "translated",
             "value" : "Intervalo de validade"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Période de validité"
+          }
         }
       }
     },
     "Certificates" : {
-
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificats"
+          }
+        }
+      }
     },
     "certificates_section_title" : {
       "extractionState" : "manual",
@@ -6161,6 +6258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Certificates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificats"
           }
         }
       }
@@ -6728,6 +6831,12 @@
             "state" : "translated",
             "value" : "No authentication is required, and you will be notified when a secret is used. Use is allowed even when your Mac is locked."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune authentification n’est requise et vous serez averti lorsqu’un secret est utilisé. Son utilisation est autorisée même lorsque votre Mac est verrouillé."
+          }
         }
       }
     },
@@ -6738,6 +6847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow While Locked and Notify"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser lorsqu’il est verrouillé et m’avertir"
           }
         }
       }
@@ -8599,6 +8714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "P256 ECDSA keys may be vulnerable to undisclosed attacks. Creation is currently supported for compatibility reasons, but it’s strongly recommended you use ECDSA P384 keys."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clés ECDSA P256 peuvent être vulnérables à des attaques non divulguées. Leur création est actuellement prise en charge pour des raisons de compatibilité, mais l’utilisation de clés ECDSA P384 est fortement recommandée."
           }
         }
       }
@@ -13601,6 +13722,12 @@
             "state" : "translated",
             "value" : "seu_email@exemplo.com.br"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "votre_email@exemple.com"
+          }
         }
       }
     },
@@ -13618,6 +13745,12 @@
             "state" : "translated",
             "value" : "O endereço de email que você definiu quando configurou o git (visível no gitconfig)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse e-mail définie lors de la configuration de git (visible dans gitconfig)."
+          }
         }
       }
     },
@@ -13634,6 +13767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Endereço de email"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse e-mail"
           }
         }
       }
@@ -19941,6 +20080,12 @@
             "state" : "translated",
             "value" : "Multiple authenticated requests are pending. You can approve them batches, or request they all proceed individually."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs requêtes authentifiées sont en attente. Vous pouvez les approuver par lot ou demander qu’elles soient traitées individuellement."
+          }
         }
       }
     },
@@ -19952,6 +20097,12 @@
             "state" : "translated",
             "value" : "Review as Batch"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examiner par lot"
+          }
         }
       }
     },
@@ -19962,6 +20113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Review"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examiner"
           }
         }
       }
@@ -20352,6 +20509,12 @@
             "state" : "translated",
             "value" : "Nome"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
         }
       }
     },
@@ -20368,6 +20531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome do Certificado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom du certificat"
           }
         }
       }
@@ -20570,6 +20739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Certificados correspondentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certificats correspondants"
           }
         }
       }
@@ -22056,6 +22231,12 @@
             "state" : "translated",
             "value" : "Agent"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
         }
       }
     },
@@ -22066,6 +22247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show Pending Requests Screen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher l’écran des requêtes en attente"
           }
         }
       }
@@ -22078,6 +22265,12 @@
             "state" : "translated",
             "value" : "Pending Requests Screen"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écran des requêtes en attente"
+          }
         }
       }
     },
@@ -22089,6 +22282,12 @@
             "state" : "translated",
             "value" : "Show Dock Item for Pending Requests Screen"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher une icône dans le Dock pour l’écran des requêtes en attente"
+          }
         }
       }
     },
@@ -22099,6 +22298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimum Pending Requests Before Pending Screen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre minimum de requêtes en attente avant l’affichage de l’écran"
           }
         }
       }
@@ -24389,8 +24594,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Utilisation du secret %1$(secretName)@"
+            "state" : "translated",
+            "value" : "Utilisation du secret %1$(secretName)@ pour se connecter à %2$(username)@@%3$(host)@"
           }
         },
         "he" : {
@@ -24947,8 +25152,8 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Utilisation du secret %1$(secretName)@"
+            "state" : "translated",
+            "value" : "Utilisation du secret %1$(secretName)@ pour %2$(namespace)@"
           }
         },
         "he" : {
