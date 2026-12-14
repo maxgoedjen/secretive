@@ -21,7 +21,7 @@ public struct CertificateMigrator {
 
     @MainActor public func migrate() throws {
         let fileCerts = try FileManager.default
-            .contentsOfDirectory(atPath: directory.path())
+            .contentsOfDirectory(atPath: directory.path(percentEncoded: false))
             .filter { $0.hasSuffix("-cert.pub") }
         Task {
             for path in fileCerts {

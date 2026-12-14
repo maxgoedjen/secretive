@@ -21,25 +21,24 @@ public final class PublicKeyFileStoreController: Sendable {
 
     /// Writes out the keys specified to disk.
     /// - Parameter secrets: The Secrets to generate keys for.
-    /// - Parameter clear: Whether or not any untracked files in the directory should be removed.
+    /// - Parameter clear: Whether or not untracked `.pub` files in the directory should be removed. Legacy `-cert.pub` files, other files and subdirectories are kept.
     public func generatePublicKeys(for secrets: [AnySecret], clear: Bool = false) throws {
         logger.log("Writing public keys to disk")
+        let keyPaths = secrets.map { (secret: $0, path: URL.publicKeyPath(for: $0, in: publicKeysURL)) }
         if clear {
-            let validPaths = Set(secrets.map { URL.publicKeyPath(for: $0, in: publicKeysURL) })
-                .union(Set(secrets.map { legacySSHCertificatePath(for: $0) }))
-            let contentsOfDirectory = (try? FileManager.default.contentsOfDirectory(atPath: publicKeysURL.path())) ?? []
-            let fullPathContents = contentsOfDirectory.map { publicKeysURL.appending(path: $0).path() }
-
-            let untracked = Set(fullPathContents)
-                .subtracting(validPaths)
-            for path in untracked {
-                // string instead of fileURLWithPath since we're already using fileURL format.
-                try? FileManager.default.removeItem(at: URL(string: path)!)
+            let validFileNames = Set(keyPaths.map { URL(filePath: $0.path).lastPathComponent })
+            // Leave legacy `-cert.pub` files in PublicKeys for CertificateMigrator to migrate and delete.
+            removeUntrackedFiles(in: publicKeysURL, keepingFileNames: validFileNames) {
+                $0.hasSuffix(".pub") && !$0.hasSuffix("-cert.pub")
             }
         }
-        try? FileManager.default.createDirectory(at: publicKeysURL, withIntermediateDirectories: false, attributes: nil)
-        for secret in secrets {
-            let path = URL.publicKeyPath(for: secret, in: publicKeysURL)
+        do {
+            try FileManager.default.createDirectory(at: publicKeysURL, withIntermediateDirectories: true, attributes: nil)
+        } catch {
+            logger.error("Failed to create public keys directory: \(error.localizedDescription)")
+            throw error
+        }
+        for (secret, path) in keyPaths {
             let data = Data(keyWriter.openSSHString(secret: secret).utf8)
             FileManager.default.createFile(atPath: path, contents: data, attributes: nil)
         }
@@ -47,37 +46,59 @@ public final class PublicKeyFileStoreController: Sendable {
     }
 
     /// Writes out the certificates specified to disk.
-    /// - Parameter certificates: The Secrets to generate keys for.
-    /// - Parameter clear: Whether or not any untracked files in the directory should be removed.
+    /// - Parameter certificates: The Certificates to generate files for.
+    /// - Parameter clear: Whether or not untracked `-cert.pub` files in the directory should be removed. Other files and subdirectories are kept.
     public func generateCertificates(for certificates: [Certificate], clear: Bool = false) throws {
         logger.log("Writing certificates to disk")
+        let certPaths = certificates.map { (certificate: $0, path: URL.certificatePath(for: $0.id, in: certificatesURL)) }
         if clear {
-            let validPaths = Set(certificates.map { URL.certificatePath(for: $0.id, in: certificatesURL) })
-            let contentsOfDirectory = (try? FileManager.default.contentsOfDirectory(atPath: certificatesURL.path())) ?? []
-            let fullPathContents = contentsOfDirectory.map { certificatesURL.appending(path: $0).path() }
-
-            let untracked = Set(fullPathContents)
-                .subtracting(validPaths)
-            for path in untracked {
-                // string instead of fileURLWithPath since we're already using fileURL format.
-                try? FileManager.default.removeItem(at: URL(string: path)!)
-            }
+            let validFileNames = Set(certPaths.map { URL(filePath: $0.path).lastPathComponent })
+            removeUntrackedFiles(in: certificatesURL, keepingFileNames: validFileNames) { $0.hasSuffix("-cert.pub") }
         }
-        try? FileManager.default.createDirectory(at: certificatesURL, withIntermediateDirectories: false, attributes: nil)
-        for certificate in certificates {
-            let path = URL.certificatePath(for: certificate.id, in: certificatesURL)
+        do {
+            try FileManager.default.createDirectory(at: certificatesURL, withIntermediateDirectories: true, attributes: nil)
+        } catch {
+            logger.error("Failed to create certificates directory: \(error.localizedDescription)")
+            throw error
+        }
+        for (certificate, path) in certPaths {
             FileManager.default.createFile(atPath: path, contents: certificate.rawData, attributes: nil)
         }
         logger.log("Finished writing certificates")
     }
 
-    /// The path for a Secret's SSH Certificate public key.
-    /// - Parameter secret: The Secret to return the path for.
-    /// - Returns: The path to the SSH Certificate public key.
-    /// - Warning: This method returning a path does not imply that a key has a SSH certificates. This method only describes where it will be.
-    private func legacySSHCertificatePath<SecretType: Secret>(for secret: SecretType) -> String {
-        let minimalHex = keyWriter.openSSHMD5Fingerprint(secret: secret).replacingOccurrences(of: ":", with: "")
-        return publicKeysURL.appending(component: "\(minimalHex).pub").path()
+    /// Removes files this controller would write (as judged by `isManagedFileName`) that aren't in `validFileNames`.
+    /// Subdirectories and files with other names are left alone, since they may belong to the user.
+    private func removeUntrackedFiles(
+        in directory: URL,
+        keepingFileNames validFileNames: Set<String>,
+        removingOnly isManagedFileName: (String) -> Bool
+    ) {
+        let contents: [URL]
+        do {
+            contents = try FileManager.default.contentsOfDirectory(
+                at: directory.resolvingSymlinksInPath(),
+                includingPropertiesForKeys: [.isDirectoryKey],
+                options: [.skipsHiddenFiles]
+            )
+        } catch CocoaError.fileReadNoSuchFile {
+            return
+        } catch {
+            logger.error("Failed to list directory \(directory.lastPathComponent): \(error.localizedDescription)")
+            return
+        }
+
+        for url in contents {
+            let fileName = url.lastPathComponent
+            guard isManagedFileName(fileName), !validFileNames.contains(fileName) else { continue }
+            // Skip directories, and entries whose type can't be read. A symlink reports its own type, so only the link is removed.
+            guard (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == false else { continue }
+            do {
+                try FileManager.default.removeItem(at: url)
+            } catch {
+                logger.error("Failed to remove untracked item \(fileName): \(error.localizedDescription)")
+            }
+        }
     }
 
 }
