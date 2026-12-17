@@ -34,7 +34,7 @@ Beginning with Secretive 2.2, every secret has an automatically generated public
 
 ### How can I generate an RSA key?
 
-The Mac's Secure Enclave only supports 256-bit EC keys, so inherently Secretive cannot support generating RSA keys.
+The Mac's Secure Enclave does not support RSA keys, so inherently Secretive cannot support generating RSA keys.
 
 ### Can I use Secretive for SSH Agent Forwarding?
 
