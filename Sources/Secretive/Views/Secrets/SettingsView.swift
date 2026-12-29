@@ -25,6 +25,16 @@ struct SettingsView: View {
                 EmptyView()
             case .agent:
                 Form {
+                    Section {
+                        Picker(.settingsRequestTimeoutLabel, selection: $settingsStore.authenticationRequestTimeout) {
+                            ForEach([30, 60, 120, 300, 600], id: \.self) { seconds in
+                                Text(Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .wide)))
+                                    .tag(seconds)
+                            }
+                            Text(.settingsRequestTimeoutNever)
+                                .tag(0)
+                        }
+                    }
                     Section(.settingsMultipleAuthenticationSectionTitle) {
                         Toggle(isOn: $settingsStore.multipleRequestScreenEnabled) {
                             Text(.settingsMultipleAuthenticationEnabledLabel)
