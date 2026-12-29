@@ -147,13 +147,13 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
             waitingRequests.remove(request)
         }
 
-        if settingsStore.multipleRequestScreenEnabled && waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold {
+        if shouldPresentPendingRequests {
             return try await waitUntilRequestActedOn(request)
         } else {
             while activeTask != nil {
                 try await Task.sleep(for: .milliseconds(100))
             }
-            if waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold {
+            if shouldPresentPendingRequests {
                 return try await waitUntilRequestActedOn(request)
             }
         }
@@ -183,7 +183,7 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
         logger.log("Auth prompt was cancelled, waiting for explicit auth")
         // At this point, we essentially just block the task until either the request has been authenticated "externally" via the pending view.
         while waitingRequests.contains(request) {
-            if waitingRequests != lastBatchAuthPresentation && waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold {
+            if waitingRequests != lastBatchAuthPresentation && shouldPresentPendingRequests {
                 // If we're about to present a batch, we cancel the individual auth prompt, and show the batch one.
                 logger.log("Multiple pending requests exist, cancelling existing auth prompt")
                 activeTask?.cancel()
@@ -205,6 +205,10 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
             return approved
         }
         throw CancellationError()
+    }
+
+    private var shouldPresentPendingRequests: Bool {
+        settingsStore.multipleRequestScreenEnabled && waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold
     }
 
     public var batchableRequests: [[SignatureRequest]] {
