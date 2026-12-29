@@ -106,7 +106,7 @@ struct PendingRequestsView: View {
         .onDisappear {
             guard settingsStore.showDockItemWithPendingRequestsScreen else { return }
             var process = ProcessSerialNumber(highLongOfPSN: 0, lowLongOfPSN: UInt32(kCurrentProcess))
-            unsafe TransformProcessType(&process, ProcessApplicationTransformState(kProcessTransformToBackgroundApplication))
+            unsafe TransformProcessType(&process, ProcessApplicationTransformState(kProcessTransformToUIElementApplication))
         }
     }
 
