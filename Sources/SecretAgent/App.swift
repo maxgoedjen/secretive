@@ -106,6 +106,8 @@ struct SecretAgent: App {
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
+        // The agent is usually not the active app, so a normal level window would open behind other apps.
+        .windowLevel(.floating)
     }
 
 }
