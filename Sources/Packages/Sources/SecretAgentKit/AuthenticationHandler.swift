@@ -154,15 +154,7 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
                 try await Task.sleep(for: .milliseconds(100))
             }
             if waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold {
-                // Spin until we're unblocked either by the cancellation of the request or action via the multiple view.
-                while waitingRequests.contains(request) {
-                    if let response = existingAuthenticationContext(for: request) {
-                        return response
-                    }
-                    try await Task.sleep(for: .milliseconds(100))
-                }
-                // If we're no longer waiting and no existing auth context is returned, the user canceled.
-                throw CancellationError()
+                return try await waitUntilRequestActedOn(request)
             }
         }
 
@@ -207,8 +199,12 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
             }
             try await Task.sleep(for: .milliseconds(100))
         }
+        // Approving also stops the request from waiting, so check for a context before treating it as denied.
+        if let approved = existingAuthenticationContext(for: request) {
+            logger.log("Explicit auth context found")
+            return approved
+        }
         throw CancellationError()
-
     }
 
     public var batchableRequests: [[SignatureRequest]] {
