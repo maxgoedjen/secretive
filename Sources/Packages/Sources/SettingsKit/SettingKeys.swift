@@ -52,3 +52,17 @@ extension SettingsStore {
 
 }
 
+struct AuthenticationRequestTimeoutSettingsKey: SettingsStore.SettingsKey {
+    // Matches the default time sshd allows for logging in (LoginGraceTime).
+    static let defaultValue: Int = 120
+}
+
+extension SettingsStore {
+
+    /// Seconds to wait for a request to be acted on before denying it. 0 waits forever.
+    public var authenticationRequestTimeout: Int {
+        get { self[AuthenticationRequestTimeoutSettingsKey.self] }
+        set { self[AuthenticationRequestTimeoutSettingsKey.self] = newValue }
+    }
+
+}

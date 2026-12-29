@@ -102,17 +102,12 @@ struct SecretAgent: App {
                 }
         }
         WindowGroup(for: PendingRequestsViewIdentifier.self) { _ in
-            pendingView
+            PendingRequestsView(authenticationHandler: authenticationHandler)
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
-    }
-
-    @ViewBuilder
-    var pendingView: some View {
-        if !authenticationHandler.batchableRequests.isEmpty {
-            PendingRequestsView(authenticationHandler: authenticationHandler)
-        }
+        // The agent is usually not the active app, so a normal level window would open behind other apps.
+        .windowLevel(.floating)
     }
 
 }

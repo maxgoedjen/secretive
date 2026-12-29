@@ -142,27 +142,23 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
         }
         waitingRequests.insert(request)
         logger.log("Waiting for authentication for \(request.id)")
+        let timeoutTask = startTimeout(for: request, context: context)
         defer {
             logger.log("Removed hold for \(request.id)")
+            timeoutTask?.cancel()
             waitingRequests.remove(request)
         }
 
-        if settingsStore.multipleRequestScreenEnabled && waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold {
+        if shouldPresentPendingRequests {
             return try await waitUntilRequestActedOn(request)
         } else {
             while activeTask != nil {
                 try await Task.sleep(for: .milliseconds(100))
+                // Acted on or timed out while queued behind another prompt.
+                guard waitingRequests.contains(request) else { return try await waitUntilRequestActedOn(request) }
             }
-            if waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold {
-                // Spin until we're unblocked either by the cancellation of the request or action via the multiple view.
-                while waitingRequests.contains(request) {
-                    if let response = existingAuthenticationContext(for: request) {
-                        return response
-                    }
-                    try await Task.sleep(for: .milliseconds(100))
-                }
-                // If we're no longer waiting and no existing auth context is returned, the user canceled.
-                throw CancellationError()
+            if shouldPresentPendingRequests {
+                return try await waitUntilRequestActedOn(request)
             }
         }
 
@@ -191,7 +187,8 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
         logger.log("Auth prompt was cancelled, waiting for explicit auth")
         // At this point, we essentially just block the task until either the request has been authenticated "externally" via the pending view.
         while waitingRequests.contains(request) {
-            if waitingRequests != lastBatchAuthPresentation && waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold {
+            // Only new requests present the screen, requests being resolved or timing out should not reopen it.
+            if !waitingRequests.isSubset(of: lastBatchAuthPresentation ?? []) && shouldPresentPendingRequests {
                 // If we're about to present a batch, we cancel the individual auth prompt, and show the batch one.
                 logger.log("Multiple pending requests exist, cancelling existing auth prompt")
                 activeTask?.cancel()
@@ -207,8 +204,41 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
             }
             try await Task.sleep(for: .milliseconds(100))
         }
+        // Approving also stops the request from waiting, so check for a context before treating it as denied or timed out.
+        if let approved = existingAuthenticationContext(for: request) {
+            logger.log("Explicit auth context found")
+            return approved
+        }
         throw CancellationError()
+    }
 
+    private var shouldPresentPendingRequests: Bool {
+        settingsStore.multipleRequestScreenEnabled && waitingRequests.count >= settingsStore.multipleRequestScreenCountThreshold
+    }
+
+    /// Denies the request if it hasn't been acted on within the timeout configured in settings.
+    private func startTimeout(for request: SignatureRequest, context: any AuthenticationContextProtocol) -> Task<Void, any Error>? {
+        let timeout = settingsStore.authenticationRequestTimeout
+        guard timeout > 0 else { return nil }
+        return Task {
+            try await Task.sleep(for: .seconds(timeout))
+            try Task.checkCancellation()
+            logger.log("Request \(request.id) timed out")
+            waitingRequests.remove(request)
+            // Dismisses the individual auth prompt, if it's showing.
+            await context.cancel()
+        }
+    }
+
+    /// Dismisses a prompt started from the pending requests screen once none of its requests are waiting anymore.
+    private func cancelWhenResolved(_ context: AuthenticationContext, requests: Set<SignatureRequest>) -> Task<Void, any Error> {
+        Task {
+            while !waitingRequests.isDisjoint(with: requests) {
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            try Task.checkCancellation()
+            await context.cancel()
+        }
     }
 
     public var batchableRequests: [[SignatureRequest]] {
@@ -235,7 +265,11 @@ public final class AuthenticationContext: AuthenticationContextProtocol {
         activeTask?.cancel()
         guard let first = requests.first else { return }
         let context = AuthenticationContext(secret: first.secret, requests: requests)
-        defer { waitingRequests.subtract(requests) }
+        let cancelTask = cancelWhenResolved(context, requests: requests)
+        defer {
+            cancelTask.cancel()
+            waitingRequests.subtract(requests)
+        }
         let success = (try? await context.evaluate(requireBiometrics: first.secret.authenticationRequirement == .biometryCurrent)) ?? false
         guard success else {
             return
