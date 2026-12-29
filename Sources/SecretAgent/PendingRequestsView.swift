@@ -63,9 +63,6 @@ struct PendingRequestsView: View {
                                 Button(.pendingRequestsReviewBatchButton) {
                                     Task {
                                         try? await authenticationHandler.requestAuthentication(for: Set(group.element))
-                                        if authenticationHandler.batchableRequests.isEmpty {
-                                            dismiss()
-                                        }
                                     }
                                 }
                                 .buttonBorderShape(.capsule)
@@ -81,9 +78,6 @@ struct PendingRequestsView: View {
                             Button(.pendingRequestsReviewSingleButton) {
                                 Task {
                                     try? await authenticationHandler.requestAuthentication(for: [pending.element])
-                                    if authenticationHandler.batchableRequests.isEmpty {
-                                        dismiss()
-                                    }
                                 }
                             }
                             .buttonBorderShape(.capsule)
@@ -95,6 +89,13 @@ struct PendingRequestsView: View {
             }
         }
         .safeAreaPadding(20)
+        .frame(minWidth: 500, idealWidth: 600, minHeight: 350, idealHeight: 450)
+        // Requests can also be resolved outside of this view, so always close once none are left.
+        .onChange(of: authenticationHandler.batchableRequests.isEmpty, initial: true) { _, isEmpty in
+            if isEmpty {
+                dismiss()
+            }
+        }
         .onAppear {
             guard settingsStore.showDockItemWithPendingRequestsScreen else { return }
             var process = ProcessSerialNumber(highLongOfPSN: 0, lowLongOfPSN: UInt32(kCurrentProcess))
